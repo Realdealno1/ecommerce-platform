@@ -1,12 +1,14 @@
 import { Routes, Route } from 'react-router-dom';
 import { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import { useAuth } from '@clerk/clerk-react';
 import ScrollToTop from './components/common/ScrollToTop';
 import Navbar from './components/layout/Navbar';
-import { setCart } from './store/slices/cartSlice';
-import api from './utils/axios';
-import ProtectedRoute from './components/common/ProtectedRoute';
 import Footer from './components/layout/Footer';
+import { setCart } from './store/slices/cartSlice';
+import api, { setClerkTokenGetter } from './utils/axios';
+import ProtectedRoute from './components/common/ProtectedRoute';
+
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
@@ -25,13 +27,18 @@ import NotFoundPage from './pages/NotFoundPage';
 
 function App() {
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.auth);
+  const { isSignedIn, getToken } = useAuth();
 
   useEffect(() => {
-    if (user) {
+    // Wire Clerk's getToken into axios so every request gets the auth header
+    setClerkTokenGetter(() => getToken());
+  }, [getToken]);
+
+  useEffect(() => {
+    if (isSignedIn) {
       api.get('/cart').then(({ data }) => dispatch(setCart(data))).catch(() => {});
     }
-  }, [user]);
+  }, [isSignedIn]);
 
   return (
     <div className="min-h-screen flex flex-col">
