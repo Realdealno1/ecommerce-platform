@@ -1,0 +1,67 @@
+=============================================
+  GIT PUSH COMMANDS - ShopEase Ecommerce
+=============================================
+
+Every time you make changes and want to push to GitHub:
+
+STEP 1 - Go to the project folder
+----------------------------------------------
+cd D:\restaurant_management\Rohit\ecommerce-project
+
+
+STEP 2 - Check what files you changed
+----------------------------------------------
+git status
+
+
+STEP 3 - Stage all changed files
+----------------------------------------------
+git add .
+
+
+STEP 4 - Commit with a message
+----------------------------------------------
+git commit -m "your message here"
+
+Example:
+  git commit -m "Updated homepage design"
+  git commit -m "Fixed cart bug"
+  git commit -m "Added new product page"
+
+
+STEP 5 - Push to GitHub
+----------------------------------------------
+git push
+
+
+=============================================
+  ONE-LINER (do all steps 3-5 at once)
+=============================================
+
+git add . && git commit -m "your message here" && git push
+
+
+=============================================
+  WHAT HAPPENS AFTER PUSH
+=============================================
+
+- Vercel (frontend) auto-deploys in ~1-2 minutes
+- Render (backend) auto-deploys in ~3-5 minutes
+- Live site: https://ecommerce-platform-ebon.vercel.app
+
+
+=============================================
+  IF PUSH FAILS (not up to date)
+=============================================
+
+git pull && git push
+
+
+=============================================
+  CHECK CURRENT STATUS
+=============================================
+
+git log --oneline -5      (shows last 5 commits)
+git status                (shows changed files)
+git diff                  (shows exact changes)
+
