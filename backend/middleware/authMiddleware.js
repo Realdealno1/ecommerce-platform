@@ -1,4 +1,4 @@
-const { createClerkClient } = require('@clerk/backend');
+const { createClerkClient, verifyToken } = require('@clerk/backend');
 const User = require('../models/User');
 
 const clerkClient = createClerkClient({
@@ -14,8 +14,14 @@ const protect = async (req, res, next) => {
   const token = authHeader.split(' ')[1];
 
   try {
-    // Verify the Clerk session token
-    const payload = await clerkClient.verifyToken(token);
+    const payload = await verifyToken(token, {
+      secretKey: process.env.CLERK_SECRET_KEY,
+      authorizedParties: [
+        process.env.FRONTEND_URL,
+        'http://localhost:5173',
+        'http://localhost:5174',
+      ],
+    });
     const clerkUserId = payload.sub;
 
     // Find or create a MongoDB user linked to this Clerk user
