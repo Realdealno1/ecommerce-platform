@@ -1,24 +1,24 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useUser } from '@clerk/clerk-react';
 import toast from 'react-hot-toast';
 import api from '../utils/axios';
 import ProductCard from '../components/common/ProductCard';
 import Loader from '../components/common/Loader';
 
 function WishlistPage() {
-  const { user } = useSelector((state) => state.auth);
+  const { isSignedIn } = useUser();
   const navigate = useNavigate();
   const [wishlist, setWishlist] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) { navigate('/login'); return; }
+    if (!isSignedIn) { navigate('/login'); return; }
     api.get('/wishlist')
       .then(({ data }) => setWishlist(data))
       .catch(() => toast.error('Failed to load wishlist'))
       .finally(() => setLoading(false));
-  }, [user]);
+  }, [isSignedIn]);
 
   if (loading) return <Loader />;
 

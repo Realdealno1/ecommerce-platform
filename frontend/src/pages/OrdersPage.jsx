@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useUser } from '@clerk/clerk-react';
 import toast from 'react-hot-toast';
 import api from '../utils/axios';
 import Loader from '../components/common/Loader';
@@ -15,18 +15,18 @@ const STATUS_COLORS = {
 };
 
 function OrdersPage() {
-  const { user } = useSelector((state) => state.auth);
+  const { isSignedIn } = useUser();
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) { navigate('/login'); return; }
+    if (!isSignedIn) { navigate('/login'); return; }
     api.get('/orders/my')
       .then(({ data }) => setOrders(data))
       .catch(() => toast.error('Failed to load orders'))
       .finally(() => setLoading(false));
-  }, [user]);
+  }, [isSignedIn]);
 
   if (loading) return <Loader />;
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import { useUser } from '@clerk/clerk-react';
 import { FiStar, FiHeart, FiShoppingCart, FiTruck } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import api from '../utils/axios';
@@ -11,7 +12,7 @@ function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.auth);
+  const { isSignedIn } = useUser();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -27,7 +28,7 @@ function ProductDetailPage() {
   }, [id]);
 
   const handleAddToCart = async () => {
-    if (!user) return navigate('/login');
+    if (!isSignedIn) return navigate('/login');
     try {
       const { data } = await api.post('/cart', { productId: id, quantity: 1 });
       dispatch(setCart(data));
@@ -43,7 +44,7 @@ function ProductDetailPage() {
   };
 
   const handleWishlist = async () => {
-    if (!user) return navigate('/login');
+    if (!isSignedIn) return navigate('/login');
     try {
       const { data } = await api.post(`/wishlist/${id}`);
       toast.success(data.added ? 'Added to wishlist' : 'Removed from wishlist');
@@ -54,7 +55,7 @@ function ProductDetailPage() {
 
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
-    if (!user) return navigate('/login');
+    if (!isSignedIn) return navigate('/login');
     if (!review.comment.trim()) return toast.error('Please write a comment');
     setSubmitting(true);
     try {
@@ -204,7 +205,7 @@ function ProductDetailPage() {
         )}
 
         {/* Add Review Form */}
-        {user && (
+        {isSignedIn && (
           <form onSubmit={handleReviewSubmit} className="border-t pt-4 space-y-3">
             <h3 className="font-semibold text-gray-700">Write a Review</h3>
             <div className="flex items-center gap-2">

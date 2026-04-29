@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useUser } from '@clerk/clerk-react';
 import { FiPlus, FiEdit, FiTrash2 } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import api from '../../utils/axios';
@@ -9,7 +9,7 @@ import Loader from '../../components/common/Loader';
 const EMPTY_FORM = { name: '', description: '', price: '', discountPercent: '', category: '', brand: '', stock: '', images: '' };
 
 function AdminProducts() {
-  const { user } = useSelector((state) => state.auth);
+  const { isSignedIn, user: clerkUser } = useUser();
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,9 +19,9 @@ function AdminProducts() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (!user || user.role !== 'admin') { navigate('/'); return; }
+    if (!isSignedIn || clerkUser?.publicMetadata?.role !== 'admin') { navigate('/'); return; }
     fetchProducts();
-  }, [user]);
+  }, [isSignedIn, clerkUser]);
 
   const fetchProducts = () => {
     api.get('/products?limit=100')

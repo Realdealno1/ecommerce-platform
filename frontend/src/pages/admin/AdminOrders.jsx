@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useUser } from '@clerk/clerk-react';
 import toast from 'react-hot-toast';
 import api from '../../utils/axios';
 import Loader from '../../components/common/Loader';
@@ -17,19 +17,19 @@ const STATUS_COLORS = {
 };
 
 function AdminOrders() {
-  const { user } = useSelector((state) => state.auth);
+  const { isSignedIn, user: clerkUser } = useUser();
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(null);
 
   useEffect(() => {
-    if (!user || user.role !== 'admin') { navigate('/'); return; }
+    if (!isSignedIn || clerkUser?.publicMetadata?.role !== 'admin') { navigate('/'); return; }
     api.get('/orders')
       .then(({ data }) => setOrders(data))
       .catch(() => toast.error('Failed to load orders'))
       .finally(() => setLoading(false));
-  }, [user]);
+  }, [isSignedIn, clerkUser]);
 
   const handleStatusChange = async (orderId, status) => {
     setUpdating(orderId);

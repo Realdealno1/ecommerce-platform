@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
 import { FiHeart, FiStar } from 'react-icons/fi';
-import { useDispatch, useSelector } from 'react-redux';
+import { useUser } from '@clerk/clerk-react';
 import toast from 'react-hot-toast';
 import api from '../../utils/axios';
 
 function ProductCard({ product }) {
-  const { user } = useSelector((state) => state.auth);
-  const dispatch = useDispatch();
+  const { isSignedIn } = useUser();
 
   const discountedPrice = product.discountPercent
     ? Math.round(product.price * (1 - product.discountPercent / 100))
@@ -14,7 +13,7 @@ function ProductCard({ product }) {
 
   const handleWishlist = async (e) => {
     e.preventDefault();
-    if (!user) return toast.error('Please login to add to wishlist');
+    if (!isSignedIn) return toast.error('Please login to add to wishlist');
     try {
       const { data } = await api.post(`/wishlist/${product._id}`);
       toast.success(data.added ? 'Added to wishlist' : 'Removed from wishlist');

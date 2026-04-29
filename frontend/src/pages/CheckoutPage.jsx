@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import { useUser } from '@clerk/clerk-react';
 import toast from 'react-hot-toast';
 import api from '../utils/axios';
 import { clearCartState } from '../store/slices/cartSlice';
 import Loader from '../components/common/Loader';
 
 function CheckoutPage() {
-  const { user } = useSelector((state) => state.auth);
+  const { isSignedIn, user: clerkUser } = useUser();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -21,12 +22,12 @@ function CheckoutPage() {
   });
 
   useEffect(() => {
-    if (!user) { navigate('/login'); return; }
+    if (!isSignedIn) { navigate('/login'); return; }
     api.get('/cart')
       .then(({ data }) => { if (data.length === 0) navigate('/cart'); setCartItems(data); })
       .catch(() => toast.error('Failed to load cart'))
       .finally(() => setLoading(false));
-  }, [user]);
+  }, [isSignedIn]);
 
   const handleChange = (e) => setAddress({ ...address, [e.target.name]: e.target.value });
 
@@ -103,7 +104,7 @@ function CheckoutPage() {
             toast.success('Payment successful! Order placed.');
             navigate(`/orders/${order._id}`);
           },
-          prefill: { name: user.name, email: user.email },
+          prefill: { name: clerkUser?.fullName || '', email: clerkUser?.emailAddresses[0]?.emailAddress || '' },
           theme: { color: '#2874f0' },
         };
 

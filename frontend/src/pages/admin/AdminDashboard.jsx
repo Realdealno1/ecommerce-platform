@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useUser } from '@clerk/clerk-react';
 import { FiPackage, FiShoppingBag, FiUsers, FiDollarSign } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import api from '../../utils/axios';
 import Loader from '../../components/common/Loader';
 
 function AdminDashboard() {
-  const { user } = useSelector((state) => state.auth);
+  const { isSignedIn, user: clerkUser } = useUser();
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user || user.role !== 'admin') { navigate('/'); return; }
+    if (!isSignedIn || clerkUser?.publicMetadata?.role !== 'admin') { navigate('/'); return; }
     Promise.all([api.get('/orders'), api.get('/products?limit=100')])
       .then(([ordersRes, productsRes]) => {
         setOrders(ordersRes.data);
@@ -22,7 +22,7 @@ function AdminDashboard() {
       })
       .catch(() => toast.error('Failed to load dashboard'))
       .finally(() => setLoading(false));
-  }, [user]);
+  }, [isSignedIn, clerkUser]);
 
   if (loading) return <Loader />;
 

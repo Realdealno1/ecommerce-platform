@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useUser } from '@clerk/clerk-react';
 import toast from 'react-hot-toast';
 import api from '../utils/axios';
 import Loader from '../components/common/Loader';
@@ -18,18 +18,18 @@ const STATUS_LABELS = {
 
 function OrderDetailPage() {
   const { id } = useParams();
-  const { user } = useSelector((state) => state.auth);
+  const { isSignedIn } = useUser();
   const navigate = useNavigate();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) { navigate('/login'); return; }
+    if (!isSignedIn) { navigate('/login'); return; }
     api.get(`/orders/${id}`)
       .then(({ data }) => setOrder(data))
       .catch(() => toast.error('Order not found'))
       .finally(() => setLoading(false));
-  }, [id, user]);
+  }, [id, isSignedIn]);
 
   const handleCancel = async () => {
     if (!window.confirm('Are you sure you want to cancel this order?')) return;
